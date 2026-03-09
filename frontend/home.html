@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>home</title>
+
+   <!-- font awesome cdn link  -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+   <!-- custom css file link  -->
+   <link rel="stylesheet" href="css/style.css">
+
+   <style>
+      .confirmation-message {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background-color: rgba(0, 0, 0, 0.7);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         z-index: 1000;
+      }
+
+      .confirmation-inner {
+         background-color: #fff;
+         padding: 2rem;
+         border-radius: 0.5rem;
+         width: 80%;
+         max-width: 400px;
+         text-align: center;
+      }
+
+      .confirmation-inner p {
+         font-size: 1.8rem;
+         margin-bottom: 2rem;
+      }
+
+      .confirmation-buttons {
+         display: flex;
+         justify-content: center;
+         gap: 1rem;
+      }
+
+      .error-message {
+         background-color: #ffefef;
+         border-left: 4px solid var(--red);
+         color: var(--red);
+         padding: 1rem;
+         margin-bottom: 1.5rem;
+         border-radius: 0.5rem;
+         font-size: 1.5rem;
+         display: flex;
+         align-items: center;
+      }
+
+      .error-message i {
+         margin-right: 0.8rem;
+         font-size: 1.8rem;
+      }
+
+      body.dark .confirmation-inner {
+         background-color: #3B5249;
+         color: #fff;
+      }
+
+      body.dark .confirmation-inner button#confirm-no {
+         background-color: #4a4a4a;
+         color: #fff;
+      }
+
+      .loading-spinner {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         height: 200px;
+         width: 100%;
+      }
+
+      .course-price {
+         position: absolute;
+         top: 10px;
+         right: 10px;
+         background: var(--primary-color);
+         color: white;
+         padding: 0.5rem 1rem;
+         border-radius: 30px;
+         font-weight: bold;
+      }
+
+      .course-level {
+         position: absolute;
+         top: 10px;
+         left: 10px;
+         background: rgba(0, 0, 0, 0.5);
+         color: white;
+         padding: 0.3rem 0.8rem;
+         border-radius: 30px;
+         font-size: 0.8rem;
+      }
+
+      .thumb {
+         position: relative;
+      }
+
+      .course-meta {
+         display: flex;
+         justify-content: space-between;
+         margin-bottom: 1rem;
+         font-size: 0.9rem;
+         color: var(--light-color);
+      }
+
+      .no-courses {
+         text-align: center;
+         padding: 3rem;
+         font-size: 1.5rem;
+         color: var(--light-color);
+         background: var(--white);
+         border-radius: 5px;
+         width: 100%;
+      }
+
+      .box .btn-container {
+         display: flex;
+         gap: 0.5rem;
+         margin-top: 1rem;
+      }
+
+      .view-btn,
+      .enroll-btn {
+         flex: 1;
+         padding: 0.8rem;
+         text-align: center;
+         border-radius: 5px;
+         cursor: pointer;
+         font-size: 0.9rem;
+         transition: all 0.3s ease;
+      }
+
+      .view-btn {
+         background: var(--light-bg);
+         color: var(--dark-color);
+      }
+
+      .view-btn:hover {
+         background: var(--light-color);
+         color: var(--white);
+      }
+
+      .enroll-btn {
+         background: var(--primary-color);
+         color: var(--white);
+      }
+
+      .enroll-btn:hover {
+         background: var(--primary-dark);
+      }
+
+      /* Already enrolled indicator */
+      .enrolled-badge {
+         position: absolute;
+         top: 45px;
+         right: 10px;
+         background: #4caf50;
+         color: white;
+         padding: 0.3rem 0.8rem;
+         border-radius: 30px;
+         font-size: 0.8rem;
+      }
+   </style>
+
+</head>
+
+<body>
+
+   <header class="header">
+
+      <section class="flex">
+
+         <a href="home.html" class="logo">विद्या</a>
+
+         <form action="search.html" method="post" class="search-form">
+            <input type="text" name="search_box" required placeholder="search courses..." maxlength="100">
+            <button type="submit" class="fas fa-search"></button>
+         </form>
+
+         <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <div id="user-btn" class="fas fa-user"></div>
+            <div id="toggle-btn" class="fas fa-sun"></div>
+         </div>
+
+         <div class="profile">
+            <img src="images/pic-1.jpg" class="image" alt="">
+            <h3 class="name" id="userName">Guest</h3>
+            <p class="role" id="userRole">Not logged in</p>
+            <div class="flex-btn" id="guestButtons">
+               <a href="login.html" class="option-btn">login</a>
+               <a href="register.html" class="option-btn">register</a>
+            </div>
+            <div class="flex-btn" id="userButtons" style="display: none;">
+               <a href="#" id="studentDashboardLink" style="display: none;">Student Dashboard</a>
+               <a href="#" id="tutorDashboardLink" style="display: none;">Tutor Dashboard</a>
+               <a href="#" id="logoutLink">Logout</a>
+            </div>
+         </div>
+
+      </section>
+
+   </header>
+
+   <div class="side-bar">
+      <div id="close-btn">
+         <i class="fas fa-times"></i>
+      </div>
+
+      <div class="profile">
+         <img src="images/pic-1.jpg" class="image" alt="">
+         <h3 class="name" id="sidebarUserName">Guest</h3>
+         <p class="role" id="sidebarUserRole">Not logged in</p>
+         <a href="profile.html" class="btn" id="sidebarViewProfileBtn" style="display: none;">view profile</a>
+      </div>
+
+      <nav class="navbar">
+         <a href="home.html"><i class="fas fa-home"></i><span>Home</span></a>
+         <a href="courses.html"><i class="fas fa-book"></i><span>Courses</span></a>
+         <a href="teachers.html"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a>
+         <a href="student-dashboard.html" id="sidebarDashboardLink" style="display: none;"><i
+               class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+         
+         <a href="contact.html"><i class="fas fa-envelope"></i><span>Contact</span></a>
+         <a href="login.html" id="sidebarLoginLink"><i class="fas fa-sign-in-alt"></i><span>Login</span></a>
+         <a href="register.html" id="sidebarRegisterLink"><i class="fas fa-user-plus"></i><span>Register</span></a>
+         <a href="#" id="sidebarLogoutLink" style="display: none;"><i
+               class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </nav>
+   </div>
+
+
+
+
+
+   <section class="courses">
+
+      <h1 class="heading">our courses</h1>
+
+      <div id="homeCourseContainer" class="box-container">
+         <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+         </div>
+      </div>
+
+      <div class="more-btn">
+         <a href="courses.html" class="inline-option-btn">view all courses</a>
+      </div>
+
+   </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   <footer class="footer">
+      <p>&copy; 2026 <b>Vidya Learning Platform</b>. All Rights Reserved. Designed for Educational Excellence.</p>
+   </footer>
+
+   <!-- custom js file link  -->
+   <script src="js/script.js"></script>
+
+   <script>
+      // Check if user is logged in
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
+
+      function updateNavigation() {
+         // Update header profile
+         if (token && user) {
+            // User is logged in
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            document.getElementById('guestButtons').style.display = 'none';
+            document.getElementById('userButtons').style.display = 'flex';
+
+            // Show appropriate dashboard link based on role
+            if (user.role === 'student') {
+               document.getElementById('studentDashboardLink').style.display = 'block';
+               document.getElementById('studentDashboardLink').href = 'student-dashboard.html';
+            } else if (user.role === 'tutor') {
+               document.getElementById('tutorDashboardLink').style.display = 'block';
+               document.getElementById('tutorDashboardLink').href = 'tutor-dashboard.html';
+            }
+
+            // Handle logout
+            const logoutLinks = document.querySelectorAll('#logoutLink');
+            logoutLinks.forEach(link => {
+               link.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  localStorage.removeItem('token');
+                  localStorage.removeItem('user');
+                  window.location.reload();
+               });
+            });
+         } else {
+            // User is not logged in
+            document.getElementById('userName').textContent = 'Guest';
+            document.getElementById('userRole').textContent = 'Not logged in';
+            document.getElementById('guestButtons').style.display = 'flex';
+            document.getElementById('userButtons').style.display = 'none';
+         }
+      }
+
+      // Update navigation when page loads
+      updateNavigation();
+
+      // Fetch popular/recent courses for the home page
+      async function fetchHomeCourses() {
+         const courseContainer = document.getElementById('homeCourseContainer');
+         try {
+            // Note: If authentication is required, we use token. 
+            // The courses endpoint usually returns all public courses though.
+            let headers = {};
+            if (token) {
+               headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            let userEnrolledCourseIds = [];
+            // If logged in, fetch user's enrolled courses to show "Enrolled" badges
+            if (token) {
+               try {
+                  const enrolledResponse = await fetch('http://localhost:5001/api/student/courses', {
+                     headers: { 'Authorization': `Bearer ${token}` }
+                  });
+                  if (enrolledResponse.ok) {
+                     const enrolledData = await enrolledResponse.json();
+                     userEnrolledCourseIds = enrolledData.map(c => c._id);
+                  }
+               } catch (e) {
+                  console.error('Could not fetch enrolled courses', e);
+               }
+            }
+
+            const response = await fetch('http://localhost:5001/api/courses', { headers });
+
+            if (!response.ok) {
+               throw new Error('Failed to fetch courses');
+            }
+
+            const data = await response.json();
+
+            // Limit to top 6 latest courses for the home page
+            const recentCourses = data.slice(0, 6);
+
+            if (recentCourses.length === 0) {
+               courseContainer.innerHTML = `
+                   <div class="no-courses">
+                      <i class="fas fa-book"></i>
+                      <p>No courses available right now.</p>
+                   </div>
+                `;
+               return;
+            }
+
+            courseContainer.innerHTML = recentCourses.map(course => {
+               const isEnrolled = userEnrolledCourseIds.includes(course._id);
+               const materialsCount = course.materials ? course.materials.length : 0;
+
+               return `
+                   <div class="box">
+                      <div class="tutor">
+                         <img src="images/pic-2.jpg" alt="Tutor">
+                         <div class="info">
+                            <h3>${course.tutorId?.name || 'Unknown'}</h3>
+                            <span>${new Date(course.createdAt).toLocaleDateString()}</span>
+                         </div>
+                      </div>
+                      <div class="thumb">
+                         <img src="images/thumb-${Math.floor(Math.random() * 9) + 1}.png" alt="${course.title}">
+                         <span>${materialsCount} ${materialsCount === 1 ? 'video' : 'videos'}</span>
+                         <div class="course-price">$${course.price}</div>
+                         <div class="course-level">${course.level.charAt(0).toUpperCase() + course.level.slice(1)}</div>
+                         ${isEnrolled ? '<div class="enrolled-badge">Enrolled</div>' : ''}
+                      </div>
+                      <h3 class="title">${course.title}</h3>
+                      <div class="course-meta">
+                         <span><i class="fas fa-clock"></i> ${course.duration} hours</span>
+                         <span><i class="fas fa-users"></i> ${course.enrolledStudents?.length || 0} students</span>
+                      </div>
+                      <div class="btn-container">
+                         <a href="course-detail.html?id=${course._id}" class="view-btn">
+                            <i class="fas fa-eye"></i> View Details
+                         </a>
+                         ${isEnrolled ?
+                     `<a href="course-view.html?id=${course._id}" class="enroll-btn">
+                               <i class="fas fa-play"></i> Continue
+                            </a>` :
+                     `<a href="course-detail.html?id=${course._id}" class="enroll-btn">
+                               <i class="fas fa-user-plus"></i> Enroll
+                            </a>`
+                  }
+                      </div>
+                   </div>
+                `;
+            }).join('');
+
+         } catch (error) {
+            console.error('Error fetching home courses:', error);
+            courseContainer.innerHTML = `
+                <div class="no-courses">
+                   <i class="fas fa-exclamation-circle"></i>
+                   <p>Failed to load courses. Please try again later.</p>
+                </div>
+            `;
+         }
+      }
+
+      // Initialize home page courses
+      fetchHomeCourses();
+
+   </script>
+
+
+</body>
+
+</html>

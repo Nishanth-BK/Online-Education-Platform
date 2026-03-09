@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>teachers</title>
+
+   <!-- font awesome cdn link  -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css">
+
+   <!-- custom css file link  -->
+   <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+   <header class="header">
+
+      <section class="flex">
+
+         <a href="home.html" class="logo">विद्या</a>
+
+         <form action="search.html" method="post" class="search-form">
+            <input type="text" name="search_box" required placeholder="search courses..." maxlength="100">
+            <button type="submit" class="fas fa-search"></button>
+         </form>
+
+         <div class="icons">
+            <div id="menu-btn" class="fas fa-bars"></div>
+            <div id="search-btn" class="fas fa-search"></div>
+            <div id="user-btn" class="fas fa-user"></div>
+            <div id="toggle-btn" class="fas fa-sun"></div>
+         </div>
+
+         <div class="profile">
+            <img src="images/pic-1.jpg" class="image" alt="">
+            <h3 class="name" id="userName">Guest</h3>
+            <p class="role" id="userRole">Not logged in</p>
+            <div class="flex-btn" id="guestButtons">
+               <a href="login.html" class="option-btn">login</a>
+               <a href="register.html" class="option-btn">register</a>
+            </div>
+            <div class="flex-btn" id="userButtons" style="display: none;">
+               <a href="#" id="studentDashboardLink" style="display: none;">Student Dashboard</a>
+               <a href="#" id="tutorDashboardLink" style="display: none;">Tutor Dashboard</a>
+               <a href="#" id="logoutLink">Logout</a>
+            </div>
+         </div>
+
+      </section>
+
+   </header>
+
+   <div class="side-bar">
+      <div id="close-btn">
+         <i class="fas fa-times"></i>
+      </div>
+
+      <div class="profile">
+         <img src="images/pic-1.jpg" class="image" alt="">
+         <h3 class="name" id="sidebarUserName">Guest</h3>
+         <p class="role" id="sidebarUserRole">Not logged in</p>
+         <a href="profile.html" class="btn" id="sidebarViewProfileBtn" style="display: none;">view profile</a>
+      </div>
+
+      <nav class="navbar">
+         <a href="home.html"><i class="fas fa-home"></i><span>Home</span></a>
+         <a href="courses.html"><i class="fas fa-book"></i><span>Courses</span></a>
+         <a href="teachers.html"><i class="fas fa-chalkboard-teacher"></i><span>Teachers</span></a>
+         <a href="student-dashboard.html" id="sidebarDashboardLink" style="display: none;"><i
+               class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+         
+         <a href="contact.html"><i class="fas fa-envelope"></i><span>Contact</span></a>
+         <a href="login.html" id="sidebarLoginLink"><i class="fas fa-sign-in-alt"></i><span>Login</span></a>
+         <a href="register.html" id="sidebarRegisterLink"><i class="fas fa-user-plus"></i><span>Register</span></a>
+         <a href="#" id="sidebarLogoutLink" style="display: none;"><i
+               class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </nav>
+   </div>
+
+   <section class="teachers">
+
+      <h1 class="heading">expert teachers</h1>
+
+      <form action="" method="post" class="search-tutor">
+         <input type="text" name="search_box" placeholder="search tutors..." required maxlength="100">
+         <button type="submit" class="fas fa-search" name="search_tutor"></button>
+      </form>
+
+      <div id="tutorContainer" class="box-container">
+
+         <div class="loading-spinner" style="width: 100%; text-align: center; padding: 2rem;" id="tutorsLoader">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+         </div>
+
+      </div>
+
+   </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   <footer class="footer">
+      <p>&copy; 2026 <b>Vidya Learning Platform</b>. All Rights Reserved. Designed for Educational Excellence.</p>
+   </footer>
+
+   <script src="js/script.js"></script>
+   <script>
+      document.addEventListener('DOMContentLoaded', async () => {
+         const tutorContainer = document.getElementById('tutorContainer');
+         const loader = document.getElementById('tutorsLoader');
+
+         const token = localStorage.getItem('token');
+         const user = JSON.parse(localStorage.getItem('user'));
+
+         // Update Head Profile UI
+         if (token && user) {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            document.getElementById('guestButtons').style.display = 'none';
+            document.getElementById('userButtons').style.display = 'flex';
+
+            if (user.role === 'student') {
+               document.getElementById('studentDashboardLink').style.display = 'block';
+               document.getElementById('studentDashboardLink').href = 'student-dashboard.html';
+            } else if (user.role === 'tutor') {
+               document.getElementById('tutorDashboardLink').style.display = 'block';
+               document.getElementById('tutorDashboardLink').href = 'tutor-dashboard.html';
+            }
+
+            document.getElementById('logoutLink').addEventListener('click', (e) => {
+               e.preventDefault();
+               localStorage.removeItem('token');
+               localStorage.removeItem('user');
+               window.location.reload();
+            });
+         }
+
+         try {
+            const response = await fetch('http://localhost:5001/api/user/tutors');
+            if (!response.ok) {
+               throw new Error('Failed to load tutors');
+            }
+
+            const tutors = await response.json();
+            loader.style.display = 'none';
+
+            let html = '';
+
+            if (tutors.length === 0) {
+               html += `
+                    <div class="box" style="text-align:center; grid-column: 1 / -1;">
+                        <p style="font-size: 1.5rem; color: var(--light-color);">No tutors have registered yet.</p>
+                    </div>
+                `;
+            } else {
+               html += tutors.map((tutor, index) => {
+                  // Random pic for mock avatars, since we don't have avatar uploads yet
+                  const picNum = (index % 8) + 1;
+                  return `
+                        <div class="box">
+                            <div class="tutor">
+                                <img src="images/pic-${picNum}.jpg" alt="">
+                                <div>
+                                    <h3>${tutor.name}</h3>
+                                    <span>Tutor</span>
+                                </div>
+                            </div>
+                            <p>Contact : <span style="text-transform:none;">${tutor.email}</span></p>
+                        </div>
+                    `;
+               }).join('');
+            }
+
+            tutorContainer.innerHTML = html;
+
+         } catch (error) {
+            console.error('Error fetching tutors:', error);
+            loader.style.display = 'none';
+            tutorContainer.innerHTML = `
+                <div class="box" style="text-align:center; grid-column: 1 / -1;">
+                    <p style="font-size: 1.5rem; color: var(--red);">Failed to load tutors. Please try again later.</p>
+                </div>
+            `;
+         }
+      });
+
+   </script>
+
+
+</body>
+
+</html>
